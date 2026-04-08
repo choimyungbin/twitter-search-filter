@@ -12,7 +12,6 @@ function SearchPage() {
   const searchParams = useSearchParams();
   const [activeFilters, setActiveFilters] = useState<SearchFilters | null>(null);
 
-  // Restore filters from URL on first load
   useEffect(() => {
     const kw = searchParams.get("q");
     if (!kw) return;
@@ -37,8 +36,6 @@ function SearchPage() {
   const handleSearch = useCallback(
     (filters: SearchFilters) => {
       setActiveFilters(filters);
-
-      // Sync to URL for shareability
       const params = new URLSearchParams();
       params.set("q", filters.keyword);
       params.set("tab", filters.tab);
@@ -52,7 +49,6 @@ function SearchPage() {
       if (filters.excludeRetweets) params.set("excludeRetweets", "true");
       if (filters.useFilter) params.set("useFilter", "true");
       if (filters.filterMode) params.set("filterMode", filters.filterMode);
-
       router.push(`?${params.toString()}`, { scroll: false });
     },
     [router]
@@ -61,27 +57,27 @@ function SearchPage() {
   const { data, isLoading, error } = useTwitterSearch(activeFilters);
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen bg-white">
       {/* Header */}
-      <header className="sticky top-0 z-10 border-b border-gray-100 bg-white/80 backdrop-blur-sm">
-        <div className="mx-auto max-w-3xl px-4 py-4">
+      <header className="sticky top-0 z-10 border-b-4 border-black bg-[#FFE566]">
+        <div className="mx-auto max-w-2xl px-4 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500 text-white">
-              <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-black bg-black text-white shadow-[3px_3px_0_#FFE566]">
+              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
             </div>
             <div>
-              <h1 className="text-base font-bold text-gray-900">Tweet Search</h1>
-              <p className="text-xs text-gray-400">Powered by twitter-cli · browser cookie auth</p>
+              <h1 className="text-lg font-black tracking-tight text-black">Tweet Search</h1>
+              <p className="text-xs font-medium text-black/60">no API key · browser cookie auth</p>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto max-w-3xl space-y-6 px-4 py-6">
-        {/* Filter panel */}
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+      <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
+        {/* Filter card */}
+        <div className="rounded-2xl border-2 border-black bg-white p-5 shadow-[6px_6px_0_#000]">
           <FilterPanel onSearch={handleSearch} isLoading={isLoading} />
         </div>
 

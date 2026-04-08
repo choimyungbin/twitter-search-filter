@@ -61,6 +61,12 @@ function tweetsToYAML(result: SearchResult): string {
   return `tweets:${val(result.tweets, 0)}\ntotal: ${result.total}\nfetchedAt: ${result.fetchedAt}\n`;
 }
 
+const EXPORT_STYLES: Record<ExportFormat, string> = {
+  json: "#FFE566",
+  yaml: "#A8E6CF",
+  csv:  "#FFD3B6",
+};
+
 interface TweetListProps {
   result: SearchResult | undefined;
   isLoading: boolean;
@@ -82,28 +88,25 @@ export default function TweetList({ result, isLoading, error }: TweetListProps) 
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center gap-3 py-20 text-gray-400">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-200 border-t-blue-500" />
-        <p className="text-sm">Fetching tweets...</p>
+      <div className="flex flex-col items-center gap-4 py-20">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-black border-t-[#FFE566]" />
+        <p className="text-sm font-bold">Fetching tweets...</p>
       </div>
     );
   }
 
   if (error) {
     const messages: Record<string, string> = {
-      not_authenticated: "Browser cookies not found. Please log in to x.com in Arc/Chrome/Edge/Firefox/Brave and try again.",
-      rate_limited: "Twitter rate limit hit. Wait a moment and try again.",
-      cli_error: "twitter-cli is not installed. Run: uv tool install twitter-cli",
+      not_authenticated: "Browser cookies not found. Log in to x.com in Chrome and try again.",
+      rate_limited: "Rate limit hit. Wait a moment and try again.",
+      cli_error: "twitter-cli not installed. Run: uv tool install twitter-cli",
       invalid_input: "Invalid search parameters.",
       not_found: "No results found.",
       api_error: "Twitter API error. Please retry.",
     };
     return (
-      <div className="rounded-2xl border border-red-100 bg-red-50 p-6 text-center">
-        <p className="text-sm font-semibold text-red-600">{messages[error.code] ?? error.message}</p>
-        {error.code === "not_authenticated" && (
-          <p className="mt-1 text-xs text-red-400">Make sure you are logged in to x.com in your browser.</p>
-        )}
+      <div className="rounded-2xl border-2 border-black bg-[#FFAAA5] p-6 text-center shadow-[4px_4px_0_#000]">
+        <p className="text-sm font-black text-black">{messages[error.code] ?? error.message}</p>
       </div>
     );
   }
@@ -112,27 +115,29 @@ export default function TweetList({ result, isLoading, error }: TweetListProps) 
 
   return (
     <div className="space-y-4">
-      {/* Results header + export */}
+      {/* Header row */}
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-gray-600">
-          {result.total} tweet{result.total !== 1 ? "s" : ""} found
-        </p>
+        <span className="rounded-lg border-2 border-black bg-black px-3 py-1.5 text-xs font-black text-white shadow-[2px_2px_0_#FFE566]">
+          {result.total} tweet{result.total !== 1 ? "s" : ""}
+        </span>
         <div className="flex gap-2">
           {(["json", "yaml", "csv"] as ExportFormat[]).map((fmt) => (
             <button
               key={fmt}
               onClick={() => handleExport(fmt)}
-              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition hover:border-blue-300 hover:text-blue-600"
+              className="rounded-lg border-2 border-black px-3 py-1.5 text-xs font-black shadow-[3px_3px_0_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#000]"
+              style={{ background: EXPORT_STYLES[fmt] }}
             >
-              Export {fmt.toUpperCase()}
+              ↓ {fmt.toUpperCase()}
             </button>
           ))}
         </div>
       </div>
 
       {result.tweets.length === 0 ? (
-        <div className="rounded-2xl border border-gray-100 bg-white py-16 text-center text-sm text-gray-400">
-          No tweets matched your search.
+        <div className="rounded-2xl border-2 border-black bg-white py-16 text-center shadow-[4px_4px_0_#000]">
+          <p className="text-2xl">🤷</p>
+          <p className="mt-2 text-sm font-bold">No tweets matched your search.</p>
         </div>
       ) : (
         <div className="space-y-3">
