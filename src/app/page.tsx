@@ -1,65 +1,105 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState, useCallback, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import FilterPanel from "@/components/FilterPanel";
+import TweetList from "@/components/tweet/TweetList";
+import { useTwitterSearch } from "@/hooks/useTwitterSearch";
+import { SearchFilters, ApiError } from "@/types";
+
+function SearchPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [activeFilters, setActiveFilters] = useState<SearchFilters | null>(null);
+
+  // Restore filters from URL on first load
+  useEffect(() => {
+    const kw = searchParams.get("q");
+    if (!kw) return;
+    const restored: SearchFilters = {
+      keyword: kw,
+      tab: (searchParams.get("tab") as SearchFilters["tab"]) ?? "Latest",
+      max: Number(searchParams.get("max") ?? 20),
+      from: searchParams.get("from") ?? undefined,
+      since: searchParams.get("since") ?? undefined,
+      until: searchParams.get("until") ?? undefined,
+      lang: searchParams.get("lang") ?? undefined,
+      hasLinks: searchParams.get("hasLinks") === "true",
+      hasMedia: searchParams.get("hasMedia") === "true",
+      excludeRetweets: searchParams.get("excludeRetweets") === "true",
+      useFilter: searchParams.get("useFilter") === "true",
+      filterMode: (searchParams.get("filterMode") as SearchFilters["filterMode"]) ?? undefined,
+    };
+    setActiveFilters(restored);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleSearch = useCallback(
+    (filters: SearchFilters) => {
+      setActiveFilters(filters);
+
+      // Sync to URL for shareability
+      const params = new URLSearchParams();
+      params.set("q", filters.keyword);
+      params.set("tab", filters.tab);
+      params.set("max", String(filters.max));
+      if (filters.from) params.set("from", filters.from);
+      if (filters.since) params.set("since", filters.since);
+      if (filters.until) params.set("until", filters.until);
+      if (filters.lang) params.set("lang", filters.lang);
+      if (filters.hasLinks) params.set("hasLinks", "true");
+      if (filters.hasMedia) params.set("hasMedia", "true");
+      if (filters.excludeRetweets) params.set("excludeRetweets", "true");
+      if (filters.useFilter) params.set("useFilter", "true");
+      if (filters.filterMode) params.set("filterMode", filters.filterMode);
+
+      router.push(`?${params.toString()}`, { scroll: false });
+    },
+    [router]
+  );
+
+  const { data, isLoading, error } = useTwitterSearch(activeFilters);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="sticky top-0 z-10 border-b border-gray-100 bg-white/80 backdrop-blur-sm">
+        <div className="mx-auto max-w-3xl px-4 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500 text-white">
+              <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-base font-bold text-gray-900">Tweet Search</h1>
+              <p className="text-xs text-gray-400">Powered by twitter-cli · browser cookie auth</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-3xl space-y-6 px-4 py-6">
+        {/* Filter panel */}
+        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+          <FilterPanel onSearch={handleSearch} isLoading={isLoading} />
+        </div>
+
+        {/* Results */}
+        <TweetList
+          result={data}
+          isLoading={isLoading}
+          error={error ? (error as unknown as ApiError) : null}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+    </main>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense>
+      <SearchPage />
+    </Suspense>
   );
 }

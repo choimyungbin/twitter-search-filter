@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tweet Search Filter
+
+Twitter/X 트윗을 디테일하게 필터링해 검색할 수 있는 웹 앱.  
+[twitter-cli](https://github.com/public-clis/twitter-cli) 기반으로 동작하며 API 키 없이 브라우저 쿠키 인증을 사용합니다.
+
+## Features
+
+- 키워드 검색 (Top / Latest / Photos / Videos 탭)
+- 유저, 언어, 날짜 범위, 미디어/링크 포함 여부 필터
+- 리트윗 제외 필터
+- 좋아요·리트윗·댓글·북마크·조회수 가중치 기반 랭킹 필터
+- 결과 JSON / YAML / CSV 내보내기
+- URL 기반 검색 조건 공유/북마크
+
+## Prerequisites
+
+```bash
+# twitter-cli 설치 (Python 필요)
+uv tool install twitter-cli
+
+# 브라우저에서 x.com 로그인 (Arc / Chrome / Edge / Firefox / Brave)
+```
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# → http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Configuration
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`.env.local` 파일로 브라우저를 지정할 수 있습니다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+# Supported: arc, chrome, edge, firefox, brave
+TWITTER_BROWSER=chrome
 
-## Learn More
+# Chrome 멀티 프로필 사용 시
+TWITTER_CHROME_PROFILE=Profile 2
 
-To learn more about Next.js, take a look at the following resources:
+# 프록시 사용 시
+# TWITTER_PROXY=http://127.0.0.1:7890
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tech Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js 16 (App Router)
+- TypeScript
+- Tailwind CSS
+- React Query
+- twitter-cli (Python)
